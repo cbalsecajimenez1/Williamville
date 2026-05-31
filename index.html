@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>William Ville - MVP con Imagen y Audio</title>
+    
+    <!-- Fuentes: Press Start 2P (8-bits) y Montserrat (Gruesa/Black 900) -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&family=Press+Start+2P&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #55aa55;
+            font-family: 'Press Start 2P', monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            color: #fff;
+        }
+
+        /* --- PANTALLA DE INTRODUCCIÓN --- */
+        #intro-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            background-color: #3e2723;
+            background-image: linear-gradient(#55aa55 50%, #3e2723 50%);
+            background-size: 100% 20px;
+            z-index: 100;
+        }
+
+        .game-title {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 900;
+            font-size: 3rem;
+            color: #ffffff;
+            text-shadow: 4px 4px 0 #000000;
+            margin-bottom: 10px;
+            text-align: center;
+            line-height: 1.1;
+            padding: 0 10px;
+        }
+
+        .intro-subtitle {
+            font-size: 10px;
+            color: #ffd700;
+            margin-bottom: 40px;
+            text-shadow: 2px 2px 0 #000;
+        }
+
+        .character-selector {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 40px;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 20px;
+            border-radius: 15px;
+            border: 4px solid #222;
+        }
+
+        .char-option {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #a0522d;
+            border: 4px solid #5c3a21;
+            cursor: pointer;
+            transition: transform 0.1s;
+            overflow: hidden;
+        }
+
+        .char-option img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            image-rendering: pixelated;
+        }
+
+        .char-option .emoji-render {
+            font-size: 38px;
+        }
+
+        .char-option.selected {
+            border-color: #ffd700;
+            background-color: #d2691e;
+            transform: scale(1.1);
+            box-shadow: 0 0 10px #ffd700;
+        }
+
+        #start-btn {
+            font-size: 16px;
+            padding: 20px 40px;
+            background-color: #4CAF50;
+            border: 4px solid #81c784;
+            border-bottom: 4px solid #2e7d32;
+            border-right: 4px solid #2e7d32;
+        }
+
+        #start-btn:active {
+            border: 4px solid #2e7d32;
+            border-top: 4px solid #81c784;
+            border-left: 4px solid #81c784;
+        }
+
+        /* --- PANTALLA DEL JUEGO --- */
+        #game-screen {
+            display: none; 
+            flex-direction: column;
+            width: 100%;
+            height: 100%;
+        }
+
+        header {
+            width: 100%;
+            padding: 15px;
+            background-color: #222;
+            border-bottom: 4px solid #000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            z-index: 10;
+        }
+
+        .stats span {
+            color: #ffd700;
+        }
+
+        #game-area {
+            position: relative;
+            flex-grow: 1;
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        #farm-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            background-color: #8b5a2b;
+            padding: 10px;
+            border: 4px solid #3e2723;
+            border-radius: 8px;
+        }
+
+        .plot {
+            width: 80px;
+            height: 80px;
+            background-color: #a0522d;
+            border: 4px solid #5c3a21;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 40px;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .plot:active {
+            transform: scale(0.95);
+        }
+
+        #animal-zone {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            min-height: 50px;
+            font-size: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        footer {
+            width: 100%;
+            padding: 15px;
+            background-color: #222;
+            border-top: 4px solid #000;
+            display: flex;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        button {
+            font-family: 'Press Start 2P', monospace;
+            background-color: #d32f2f;
+            color: white;
+            border: 4px solid #ff6666;
+            border-bottom: 4px solid #990000;
+            border-right: 4px solid #990000;
+            padding: 15px 10px;
+            font-size: 12px;
+            cursor: pointer;
+            width: 90%;
+            max-width: 400px;
+        }
+
+        button:active {
+            border: 4px solid #990000;
+            border-top: 4px solid #ff6666;
+            border-left: 4px solid #ff6666;
+        }
+
+        #character {
+            position: absolute;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s ease;
+            pointer-events: none;
+            z-index: 5;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -70%);
+        }
+
+        #character img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            image-rendering: pixelated;
+        }
+
+        #character .emoji-sprite {
+            font-size: 45px;
+        }
+
+        .floating-text {
+            position: absolute;
+            color: #ffd700;
+            font-size: 14px;
+            font-weight: bold;
+            text-shadow: 2px 2px 0 #000;
+            pointer-events: none;
+            animation: floatUp 1s ease-out forwards;
+            z-index: 20;
+        }
+
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(-40px); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- PANTALLA DE INTRODUCCIÓN -->
+    <div id="intro-screen">
+        <h1 class="game-title">William Ville</h1>
+        <p class="intro-subtitle">SELECCIONA TU GRANJERO</p>
+        
+        <div class="character-selector">
+            <!-- Personaje 1: Ruta corregida con el nombre exacto de la imagen -->
+            <div class="char-option selected" data-char="IMGS/PRINCIPAL PERSONAJE@4x-100.jpg" data-type="image">
+                <img src="IMGS/PRINCIPAL PERSONAJE@4x-100.jpg" alt="Principal">
+            </div>
+            <!-- Personajes secundarios -->
+            <div class="char-option" data-char="👨‍🌾" data-type="emoji">
+                <span class="emoji-render">👨‍🌾</span>
+            </div>
+            <div class="char-option" data-char="👩‍🌾" data-type="emoji">
+                <span class="emoji-render">👩‍🌾</span>
+            </div>
+            <div class="char-option" data-char="🤖" data-type="emoji">
+                <span class="emoji-render">🤖</span>
+            </div>
+        </div>
+
+        <button id="start-btn">JUGAR</button>
+    </div>
+
+    <!-- PANTALLA DEL JUEGO -->
+    <div id="game-screen">
+        <header>
+            <div>NIVEL 1</div>
+            <div class="stats">🪙 <span id="coins-display">50</span></div>
+        </header>
+
+        <div id="game-area">
+            <div id="character"></div>
+
+            <div id="farm-grid">
+                <!-- Se generan las parcelas desde JS -->
+            </div>
+
+            <div id="animal-zone"></div>
+        </div>
+
+        <footer>
+            <button id="buy-animal-btn">Comprar Vaca (30 🪙)</button>
+        </footer>
+    </div>
+
+    <script>
+        // --- VARIABLES GLOBALES ---
+        let coins = 50;
+        
+        // Variable inicial actualizada con el nombre exacto
+        let selectedCharacter = "IMGS/PRINCIPAL PERSONAJE@4x-100.jpg"; 
+        let characterType = "image"; 
+        
+        const COST_PLANT = 10;
+        const REWARD_HARVEST = 25;
+        const COST_COW = 30;
+        const REWARD_COW = 5;
+        
+        // --- SISTEMA DE AUDIO ---
+        // Ruta exacta hacia la carpeta Audios
+        const bgMusic = new Audio('Audios/Hero_s_First_Jump.mp3');
+        bgMusic.loop = true; // Activa el loopeo infinito
+        bgMusic.volume = 0.4; // Ajustamos el volumen al 40% para que no sature
+        
+        // Elementos del DOM - Intro
+        const introScreen = document.getElementById('intro-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const charOptions = document.querySelectorAll('.char-option');
+        const startBtn = document.getElementById('start-btn');
+        
+        // Elementos del DOM - Juego
+        const coinsDisplay = document.getElementById('coins-display');
+        const farmGrid = document.getElementById('farm-grid');
+        const characterEl = document.getElementById('character');
+        const buyAnimalBtn = document.getElementById('buy-animal-btn');
+        const animalZone = document.getElementById('animal-zone');
+
+        // --- LÓGICA DE INTRODUCCIÓN ---
+
+        charOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                charOptions.forEach(opt => opt.classList.remove('selected'));
+                option.classList.add('selected');
+                
+                selectedCharacter = option.getAttribute('data-char');
+                characterType = option.getAttribute('data-type');
+            });
+        });
+
+        startBtn.addEventListener('click', () => {
+            // Reproducir la música al presionar JUGAR
+            bgMusic.play().catch(error => {
+                console.log("El navegador bloqueó el autoplay del audio:", error);
+            });
+
+            introScreen.style.display = 'none';
+            gameScreen.style.display = 'flex';
+            
+            if (characterType === "image") {
+                characterEl.innerHTML = `<img src="${selectedCharacter}" alt="Jugador">`;
+            } else {
+                characterEl.innerHTML = `<span class="emoji-sprite">${selectedCharacter}</span>`;
+            }
+            
+            initGame();
+        });
+
+
+        // --- LÓGICA DEL JUEGO ---
+
+        function initGame() {
+            farmGrid.innerHTML = '';
+            
+            for (let i = 0; i < 9; i++) {
+                const plot = document.createElement('div');
+                plot.classList.add('plot');
+                plot.dataset.state = 'empty'; 
+                plot.innerHTML = ''; 
+                
+                plot.addEventListener('click', (e) => handlePlotClick(plot, e));
+                farmGrid.appendChild(plot);
+            }
+
+            setTimeout(() => {
+                const gridRect = farmGrid.getBoundingClientRect();
+                moveCharacterTo(gridRect.left + gridRect.width / 2, gridRect.top + gridRect.height / 2);
+            }, 100);
+        }
+
+        function updateCoins(amount) {
+            coins += amount;
+            coinsDisplay.innerText = coins;
+        }
+
+        function moveCharacterTo(x, y) {
+            characterEl.style.left = `${x}px`;
+            characterEl.style.top = `${y}px`;
+            characterEl.style.transform = 'translate(-50%, -70%)'; 
+        }
+
+        function showFloatingText(text, x, y) {
+            const floatEl = document.createElement('div');
+            floatEl.classList.add('floating-text');
+            floatEl.innerText = text;
+            floatEl.style.left = `${x}px`;
+            floatEl.style.top = `${y}px`;
+            document.body.appendChild(floatEl);
+            
+            setTimeout(() => {
+                floatEl.remove();
+            }, 1000);
+        }
+
+        function handlePlotClick(plot, event) {
+            const rect = plot.getBoundingClientRect();
+            moveCharacterTo(rect.left + rect.width / 2, rect.top + rect.height / 2);
+
+            const state = plot.dataset.state;
+
+            if (state === 'empty') {
+                if (coins >= COST_PLANT) {
+                    updateCoins(-COST_PLANT);
+                    plot.dataset.state = 'growing';
+                    plot.innerHTML = '🌱'; 
+                    showFloatingText(`-${COST_PLANT}`, rect.left, rect.top);
+
+                    setTimeout(() => {
+                        if (plot.dataset.state === 'growing') {
+                            plot.dataset.state = 'ready';
+                            plot.innerHTML = '🌾'; 
+                        }
+                    }, 5000);
+                } else {
+                    showFloatingText("¡Falta 🪙!", rect.left, rect.top - 20);
+                }
+            } else if (state === 'ready') {
+                updateCoins(REWARD_HARVEST);
+                plot.dataset.state = 'empty';
+                plot.innerHTML = ''; 
+                showFloatingText(`+${REWARD_HARVEST}`, rect.left, rect.top);
+            } else if (state === 'growing') {
+                showFloatingText("⏳", rect.left + 20, rect.top);
+            }
+        }
+
+        buyAnimalBtn.addEventListener('click', () => {
+            if (coins >= COST_COW) {
+                updateCoins(-COST_COW);
+                
+                const cow = document.createElement('div');
+                cow.innerText = '🐄';
+                animalZone.appendChild(cow);
+
+                setInterval(() => {
+                    updateCoins(REWARD_COW);
+                    const cowRect = cow.getBoundingClientRect();
+                    if(gameScreen.style.display !== 'none'){
+                         showFloatingText(`+${REWARD_COW}`, cowRect.left, cowRect.top);
+                    }
+                }, 8000);
+
+            } else {
+                const btnRect = buyAnimalBtn.getBoundingClientRect();
+                showFloatingText("¡No alcanza!", btnRect.left + btnRect.width/2 - 40, btnRect.top - 20);
+            }
+        });
+
+    </script>
+</body>
+</html>
